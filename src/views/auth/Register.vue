@@ -1,42 +1,84 @@
 <template>
-  <div class="login-container">
-    <el-card class="login-card">
-      <template #header>
-        <h2 class="login-title">客户注册</h2>
-      </template>
-      <el-form
-        ref="formRef"
-        :model="form"
-        :rules="rules"
-        label-width="80px"
-        size="large"
-      >
-        <el-form-item label="用户名" prop="username">
-          <el-input v-model="form.username" placeholder="请输入用户名" clearable />
-        </el-form-item>
-        <el-form-item label="密码" prop="password">
-          <el-input v-model="form.password" type="password" placeholder="请输入密码" show-password clearable />
-        </el-form-item>
-        <el-form-item label="姓名" prop="name">
-          <el-input v-model="form.name" placeholder="请输入姓名" clearable />
-        </el-form-item>
-        <el-form-item label="电话" prop="phone">
-          <el-input v-model="form.phone" placeholder="请输入手机号码" clearable />
-        </el-form-item>
-        <el-form-item label="地址" prop="address">
-          <el-input v-model="form.address" placeholder="请输入送水地址" clearable />
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" :loading="loading" style="width: 100%" @click="handleRegister">
-            注 册
-          </el-button>
-        </el-form-item>
-        <div class="login-links">
-          <span>已有账号？<el-link type="primary" @click="$router.push('/login')">立即登录</el-link></span>
-        </div>
-      </el-form>
-    </el-card>
-  </div>
+  <AuthLayout title="客户注册" subtitle="创建账户，开始便捷订水">
+    <el-form
+      ref="formRef"
+      :model="form"
+      :rules="rules"
+      label-position="top"
+    >
+      <el-row :gutter="16">
+        <el-col :span="12">
+          <el-form-item label="用户名" prop="username">
+            <el-input
+              v-model="form.username"
+              placeholder="请输入用户名"
+              :prefix-icon="User"
+              clearable
+            />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="密码" prop="password">
+            <el-input
+              v-model="form.password"
+              type="password"
+              placeholder="至少3位密码"
+              :prefix-icon="Lock"
+              show-password
+              clearable
+            />
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-form-item label="姓名" prop="name">
+        <el-input
+          v-model="form.name"
+          placeholder="请输入真实姓名"
+          :prefix-icon="UserFilled"
+          clearable
+        />
+      </el-form-item>
+      <el-row :gutter="16">
+        <el-col :span="12">
+          <el-form-item label="电话" prop="phone">
+            <el-input
+              v-model="form.phone"
+              placeholder="请输入手机号码"
+              :prefix-icon="Phone"
+              clearable
+            />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="地址" prop="address">
+            <el-input
+              v-model="form.address"
+              placeholder="请输入送水地址"
+              :prefix-icon="Location"
+              clearable
+            />
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-form-item>
+        <el-button
+          type="primary"
+          :loading="loading"
+          size="large"
+          class="register-btn"
+          @click="handleRegister"
+        >
+          注 册
+        </el-button>
+      </el-form-item>
+    </el-form>
+    <div class="form-footer">
+      <span class="footer-text">
+        已有账号？
+        <el-link type="primary" :underline="false" @click="$router.push('/login')">立即登录</el-link>
+      </span>
+    </div>
+  </AuthLayout>
 </template>
 
 <script setup>
@@ -44,7 +86,9 @@ import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { customerRegister } from '@/api/auth'
+import { User, Lock, UserFilled, Phone, Location } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
+import AuthLayout from './AuthLayout.vue'
 
 const router = useRouter()
 const auth = useAuthStore()
@@ -88,10 +132,10 @@ async function handleRegister() {
       form.address
     )
     auth.setAuth(data)
-    ElMessage.success('注册成功，已自动登录')
+    ElMessage.success('注册成功，已自动登录！')
     router.push('/customer/home')
   } catch {
-    // 错误已在拦截器中处理
+    // handled by interceptor
   } finally {
     loading.value = false
   }
@@ -99,27 +143,25 @@ async function handleRegister() {
 </script>
 
 <style scoped>
-.login-container {
-  height: 100vh;
+.register-btn {
+  width: 100%;
+  height: 44px;
+  font-size: var(--font-size-md);
+  letter-spacing: 4px;
+  background: linear-gradient(135deg, #409EFF, #66b1ff);
+  border: none;
+}
+.register-btn:hover {
+  background: linear-gradient(135deg, #337ecc, #409EFF);
+}
+
+.form-footer {
   display: flex;
   justify-content: center;
-  align-items: center;
-  background: #f5f7fa;
+  margin-top: 8px;
 }
-
-.login-card {
-  width: 460px;
-}
-
-.login-title {
-  text-align: center;
-  margin: 0;
-  color: #303133;
-}
-
-.login-links {
-  display: flex;
-  justify-content: center;
-  font-size: 13px;
+.footer-text {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
 }
 </style>

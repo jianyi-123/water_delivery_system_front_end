@@ -1,60 +1,111 @@
 <template>
-  <div class="page">
-    <h3 class="page-title">订单管理</h3>
+  <div>
+    <PageHeader title="订单管理" subtitle="查看和管理所有客户订单">
+      <template #actions>
+        <el-button type="primary" :icon="Refresh" @click="fetchOrders">刷新</el-button>
+      </template>
+    </PageHeader>
 
-    <div class="filter-bar">
-      <span>状态筛选：</span>
-      <el-select v-model="statusFilter" placeholder="全部" clearable style="width: 140px" @change="fetchOrders">
-        <el-option v-for="opt in OrderStatusOptions" :key="opt.value" :label="opt.label" :value="opt.value" />
-      </el-select>
+    <!-- 状态筛选 -->
+    <div class="status-pills">
+      <span
+        v-for="opt in statusOptions"
+        :key="opt.value"
+        class="status-pill"
+        :class="{ active: statusFilter === opt.value }"
+        @click="statusFilter = opt.value; page = 1; fetchOrders()"
+      >
+        {{ opt.label }}
+      </span>
     </div>
 
-    <el-table :data="orders" v-loading="loading" stripe style="margin-top: 16px">
-      <el-table-column prop="id" label="订单号" width="70" />
-      <el-table-column prop="customerName" label="客户" min-width="80" />
-      <el-table-column prop="productName" label="产品" min-width="120" />
-      <el-table-column prop="quantity" label="数量" width="60" />
-      <el-table-column label="单价" width="80">
-        <template #default="{ row }">¥{{ Number(row.unitPrice).toFixed(2) }}</template>
-      </el-table-column>
-      <el-table-column label="总金额" width="90">
-        <template #default="{ row }">¥{{ Number(row.totalAmount).toFixed(2) }}</template>
-      </el-table-column>
-      <el-table-column label="状态" width="90">
-        <template #default="{ row }">
-          <el-tag :type="OrderStatusColorMap[row.status]" size="small">
-            {{ OrderStatusMap[row.status] || row.status }}
-          </el-tag>
+    <!-- 表格 -->
+    <el-card shadow="hover">
+      <el-table :data="orders" v-loading="loading" stripe highlight-current-row>
+        <el-table-column prop="id" label="订单号" width="75" />
+        <el-table-column prop="customerName" label="客户" min-width="90" />
+        <el-table-column prop="productName" label="产品" min-width="130" />
+        <el-table-column prop="quantity" label="数量" width="65" align="center" />
+        <el-table-column label="单价" width="85">
+          <template #default="{ row }">¥{{ Number(row.unitPrice).toFixed(2) }}</template>
+        </el-table-column>
+        <el-table-column label="总金额" width="95">
+          <template #default="{ row }">
+            <strong>¥{{ Number(row.totalAmount).toFixed(2) }}</strong>
+          </template>
+        </el-table-column>
+        <el-table-column label="状态" width="105">
+          <template #default="{ row }">
+            <el-tag :type="OrderStatusColorMap[row.status]" size="small" effect="plain">
+              <el-icon style="margin-right:2px">
+                <Clock v-if="row.status==='PLACED'" />
+                <Van v-else-if="row.status==='DISPATCHED'" />
+                <Check v-else-if="row.status==='COMPLETED'" />
+                <Close v-else />
+              </el-icon>
+              {{ OrderStatusMap[row.status] || row.status }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column label="下单时间" width="170">
+          <template #default="{ row }">{{ formatDate(row.orderTime) }}</template>
+        </el-table-column>
+        <el-table-column prop="deliveryManName" label="送水员" min-width="90" />
+        <el-table-column label="派单时间" width="170">
+          <template #default="{ row }">{{ formatDate(row.dispatchTime) }}</template>
+        </el-table-column>
+        <el-table-column label="完成时间" width="170">
+          <template #default="{ row }">{{ formatDate(row.completeTime) }}</template>
+        </el-table-column>
+        <el-table-column label="操作" width="90" fixed="right">
+          <template #default="{ row }">
+            <el-button
+              v-if="row.status==='PLACED'"
+              type="primary"
+              size="small"
+              @click="openDispatch(row)"
+            >
+              派单
+            </el-button>
+            <span v-else class="no-action">-</span>
+          </template>
+        </el-table-column>
+        <template #empty>
+          <EmptyState icon="Document" title="暂无订单" />
         </template>
-      </el-table-column>
-      <el-table-column label="下单时间" width="160">
-        <template #default="{ row }">{{ formatDate(row.orderTime) }}</template>
-      </el-table-column>
-      <el-table-column prop="deliveryManName" label="送水员" min-width="80" />
-      <el-table-column label="派单时间" width="160">
-        <template #default="{ row }">{{ formatDate(row.dispatchTime) }}</template>
-      </el-table-column>
-      <el-table-column label="完成时间" width="160">
-        <template #default="{ row }">{{ formatDate(row.completeTime) }}</template>
-      </el-table-column>
-      <el-table-column label="操作" width="100" fixed="right">
-        <template #default="{ row }">
-          <el-button v-if="row.status === 'PLACED'" type="primary" size="small" @click="openDispatch(row)">派单</el-button>
-          <span v-else style="color: #c0c4cc">-</span>
-        </template>
-      </el-table-column>
-    </el-table>
+      </el-table>
 
-    <div class="pagination-wrap">
-      <el-pagination v-model:current-page="page" :page-size="size" :total="total" layout="total, prev, pager, next" @current-change="fetchOrders" />
-    </div>
+      <div class="pagination-wrap" v-if="total > 0">
+        <span class="total-text">共 {{ total }} 条记录</span>
+        <el-pagination
+          v-model:current-page="page"
+          :page-size="size"
+          :total="total"
+          layout="prev, pager, next"
+          @current-change="fetchOrders"
+        />
+      </div>
+    </el-card>
 
-    <el-dialog v-model="dispatchVisible" title="派单" width="400px">
-      <el-form label-width="80px">
-        <el-form-item label="订单号"><span>{{ dispatchForm.orderId }}</span></el-form-item>
+    <!-- 派单弹窗 -->
+    <el-dialog v-model="dispatchVisible" title="派单" width="460px">
+      <el-form label-width="90px">
+        <el-form-item label="订单号">
+          <el-tag>{{ dispatchForm.orderId }}</el-tag>
+        </el-form-item>
         <el-form-item label="选择送水员">
-          <el-select v-model="dispatchForm.deliveryManId" placeholder="请选择送水员" style="width: 100%">
-            <el-option v-for="dm in deliveryMen" :key="dm.id" :label="dm.name + ' (' + dm.phone + ')'" :value="dm.id" />
+          <el-select
+            v-model="dispatchForm.deliveryManId"
+            placeholder="请选择送水员"
+            filterable
+            style="width: 100%"
+          >
+            <el-option
+              v-for="dm in deliveryMen"
+              :key="dm.id"
+              :label="`${dm.name} (${dm.phone})`"
+              :value="dm.id"
+            />
           </el-select>
         </el-form-item>
       </el-form>
@@ -70,9 +121,11 @@
 import { ref, onMounted } from 'vue'
 import { getAllOrders, dispatchOrder } from '@/api/order'
 import { getDeliveryManList } from '@/api/deliveryMan'
-import { OrderStatusMap, OrderStatusColorMap, OrderStatusOptions } from '@/utils/enums'
+import { OrderStatusMap, OrderStatusColorMap } from '@/utils/enums'
 import { formatDate } from '@/utils/format'
 import { ElMessage } from 'element-plus'
+import PageHeader from '@/components/PageHeader.vue'
+import EmptyState from '@/components/EmptyState.vue'
 
 const orders = ref([])
 const loading = ref(false)
@@ -80,6 +133,14 @@ const page = ref(1)
 const size = ref(10)
 const total = ref(0)
 const statusFilter = ref('')
+
+const statusOptions = [
+  { label: '全部', value: '' },
+  { label: '已下单', value: '已下单' },
+  { label: '配送中', value: '派单' },
+  { label: '已完成', value: '完成' },
+  { label: '已取消', value: '已取消' }
+]
 
 const dispatchVisible = ref(false)
 const dispatching = ref(false)
@@ -122,8 +183,5 @@ onMounted(() => { fetchOrders() })
 </script>
 
 <style scoped>
-.page { max-width: 1300px; }
-.page-title { margin-bottom: 16px; color: #303133; }
-.filter-bar { display: flex; align-items: center; gap: 8px; color: #606266; }
-.pagination-wrap { margin-top: 16px; display: flex; justify-content: flex-end; }
+.no-action { color: var(--text-placeholder); }
 </style>

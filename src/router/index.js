@@ -75,52 +75,62 @@ const routes = [
       {
         path: 'dashboard',
         name: 'Dashboard',
-        component: () => import('@/views/admin/Dashboard.vue')
+        component: () => import('@/views/admin/Dashboard.vue'),
+        meta: { title: '数据统计' }
       },
       {
         path: 'orders',
         name: 'OrderAll',
-        component: () => import('@/views/admin/OrderAll.vue')
+        component: () => import('@/views/admin/OrderAll.vue'),
+        meta: { title: '订单管理' }
       },
       {
         path: 'products',
         name: 'ProductList',
-        component: () => import('@/views/admin/ProductList.vue')
+        component: () => import('@/views/admin/ProductList.vue'),
+        meta: { title: '产品管理' }
       },
       {
         path: 'suppliers',
         name: 'SupplierList',
-        component: () => import('@/views/admin/SupplierList.vue')
+        component: () => import('@/views/admin/SupplierList.vue'),
+        meta: { title: '供应商管理' }
       },
       {
         path: 'deliveryman',
         name: 'DeliveryManList',
-        component: () => import('@/views/admin/DeliveryManList.vue')
+        component: () => import('@/views/admin/DeliveryManList.vue'),
+        meta: { title: '送水员管理' }
       },
       {
         path: 'staff',
         name: 'StaffList',
-        component: () => import('@/views/admin/StaffList.vue')
+        component: () => import('@/views/admin/StaffList.vue'),
+        meta: { title: '管理员管理' }
       },
       {
         path: 'inbound',
         name: 'InboundList',
-        component: () => import('@/views/admin/InboundList.vue')
+        component: () => import('@/views/admin/InboundList.vue'),
+        meta: { title: '入库记录' }
       },
       {
         path: 'outbound',
         name: 'OutboundList',
-        component: () => import('@/views/admin/OutboundList.vue')
+        component: () => import('@/views/admin/OutboundList.vue'),
+        meta: { title: '出库记录' }
       },
       {
         path: 'customers',
         name: 'CustomerList',
-        component: () => import('@/views/admin/CustomerList.vue')
+        component: () => import('@/views/admin/CustomerList.vue'),
+        meta: { title: '客户管理' }
       },
       {
         path: 'backup',
         name: 'BackupRestore',
-        component: () => import('@/views/admin/BackupRestore.vue')
+        component: () => import('@/views/admin/BackupRestore.vue'),
+        meta: { title: '数据备份' }
       }
     ]
   },

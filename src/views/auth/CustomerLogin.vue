@@ -1,35 +1,53 @@
 <template>
-  <div class="login-container">
-    <el-card class="login-card">
-      <template #header>
-        <h2 class="login-title">客户登录</h2>
-      </template>
-      <el-form
-        ref="formRef"
-        :model="form"
-        :rules="rules"
-        label-width="80px"
-        size="large"
-        @keyup.enter="handleLogin"
-      >
-        <el-form-item label="用户名" prop="username">
-          <el-input v-model="form.username" placeholder="请输入用户名" clearable />
-        </el-form-item>
-        <el-form-item label="密码" prop="password">
-          <el-input v-model="form.password" type="password" placeholder="请输入密码" show-password clearable />
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" :loading="loading" style="width: 100%" @click="handleLogin">
-            登 录
-          </el-button>
-        </el-form-item>
-        <div class="login-links">
-          <span>没有账号？<el-link type="primary" @click="$router.push('/register')">立即注册</el-link></span>
-          <el-link type="info" @click="$router.push('/admin/login')">管理员登录</el-link>
-        </div>
-      </el-form>
-    </el-card>
-  </div>
+  <AuthLayout title="客户登录" subtitle="登录您的账户开始订水">
+    <el-form
+      ref="formRef"
+      :model="form"
+      :rules="rules"
+      @keyup.enter="handleLogin"
+    >
+      <el-form-item prop="username">
+        <el-input
+          v-model="form.username"
+          placeholder="请输入用户名"
+          size="large"
+          :prefix-icon="User"
+          clearable
+        />
+      </el-form-item>
+      <el-form-item prop="password">
+        <el-input
+          v-model="form.password"
+          type="password"
+          placeholder="请输入密码"
+          size="large"
+          :prefix-icon="Lock"
+          show-password
+          clearable
+        />
+      </el-form-item>
+      <el-form-item>
+        <el-button
+          type="primary"
+          :loading="loading"
+          size="large"
+          class="login-btn"
+          @click="handleLogin"
+        >
+          登 录
+        </el-button>
+      </el-form-item>
+    </el-form>
+    <div class="form-footer">
+      <span class="footer-text">
+        还没有账号？
+        <el-link type="primary" :underline="false" @click="$router.push('/register')">立即注册</el-link>
+      </span>
+      <el-link type="info" :underline="false" @click="$router.push('/admin/login')">
+        管理员登录
+      </el-link>
+    </div>
+  </AuthLayout>
 </template>
 
 <script setup>
@@ -37,7 +55,9 @@ import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { customerLogin } from '@/api/auth'
+import { User, Lock } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
+import AuthLayout from './AuthLayout.vue'
 
 const router = useRouter()
 const auth = useAuthStore()
@@ -63,10 +83,10 @@ async function handleLogin() {
   try {
     const data = await customerLogin(form.username, form.password)
     auth.setAuth(data)
-    ElMessage.success('登录成功')
+    ElMessage.success('登录成功，欢迎回来！')
     router.push('/customer/home')
   } catch {
-    // 错误已在拦截器中处理
+    // handled by interceptor
   } finally {
     loading.value = false
   }
@@ -74,27 +94,26 @@ async function handleLogin() {
 </script>
 
 <style scoped>
-.login-container {
-  height: 100vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background: #f5f7fa;
+.login-btn {
+  width: 100%;
+  height: 44px;
+  font-size: var(--font-size-md);
+  letter-spacing: 4px;
+  background: linear-gradient(135deg, #409EFF, #66b1ff);
+  border: none;
+}
+.login-btn:hover {
+  background: linear-gradient(135deg, #337ecc, #409EFF);
 }
 
-.login-card {
-  width: 420px;
-}
-
-.login-title {
-  text-align: center;
-  margin: 0;
-  color: #303133;
-}
-
-.login-links {
+.form-footer {
   display: flex;
   justify-content: space-between;
-  font-size: 13px;
+  align-items: center;
+  margin-top: 8px;
+}
+.footer-text {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
 }
 </style>
