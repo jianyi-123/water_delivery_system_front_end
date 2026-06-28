@@ -44,8 +44,9 @@
     <!-- ========== 月份筛选 ========== -->
     <div class="filter-bar">
       <span class="filter-label">📅 统计月份</span>
-      <el-month-picker
+      <el-date-picker
         v-model="month"
+        type="month"
         value-format="YYYY-MM"
         placeholder="选择月份"
         @change="fetchData"

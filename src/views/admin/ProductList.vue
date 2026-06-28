@@ -27,6 +27,7 @@
           </template>
         </el-table-column>
         <el-table-column prop="spec" label="规格" width="120" />
+        <el-table-column prop="supplierName" label="供应商" min-width="160" />
         <el-table-column label="单价" width="100">
           <template #default="{ row }">¥{{ Number(row.currentPrice).toFixed(2) }}</template>
         </el-table-column>
@@ -71,6 +72,11 @@
         <el-form-item label="规格">
           <el-input v-model="form.spec" placeholder="如：18.9L" />
         </el-form-item>
+        <el-form-item label="供应商">
+          <el-select v-model="form.supplierId" placeholder="请选择供应商" filterable style="width: 100%">
+            <el-option v-for="s in suppliers" :key="s.id" :label="s.name" :value="s.id" />
+          </el-select>
+        </el-form-item>
         <el-row :gutter="16">
           <el-col :span="12">
             <el-form-item label="单价">
@@ -95,14 +101,16 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { getProductList, createProduct, updateProduct, deleteProduct } from '@/api/product'
+import { getSupplierList } from '@/api/supplier'
 import { ElMessage } from 'element-plus'
 import PageHeader from '@/components/PageHeader.vue'
 import EmptyState from '@/components/EmptyState.vue'
 
 const list = ref([]), loading = ref(false), page = ref(1), size = ref(10), total = ref(0)
 const search = ref('')
+const suppliers = ref([])
 const dialogVisible = ref(false), isEdit = ref(false), editId = ref(null), submitting = ref(false)
-const form = ref({ name: '', spec: '', currentPrice: 0, stock: 0 })
+const form = ref({ name: '', spec: '', currentPrice: 0, stock: 0, supplierId: null })
 
 const filteredList = computed(() => {
   if (!search.value) return list.value
@@ -115,10 +123,11 @@ async function fetchData() {
   try { const data = await getProductList(page.value, size.value); list.value = data.records || []; total.value = data.total || 0 } catch { } finally { loading.value = false }
 }
 
-function openDialog(row) {
+async function openDialog(row) {
   if (row) { isEdit.value = true; editId.value = row.id; form.value = { ...row } }
-  else { isEdit.value = false; editId.value = null; form.value = { name: '', spec: '', currentPrice: 0, stock: 0 } }
+  else { isEdit.value = false; editId.value = null; form.value = { name: '', spec: '', currentPrice: 0, stock: 0, supplierId: null } }
   dialogVisible.value = true
+  try { const s = await getSupplierList(1, 100); suppliers.value = s.records || [] } catch { }
 }
 
 async function handleSubmit() {

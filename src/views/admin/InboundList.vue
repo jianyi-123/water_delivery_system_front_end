@@ -37,10 +37,8 @@
             <el-option v-for="p in products" :key="p.id" :label="`${p.name} (${p.spec})`" :value="p.id" />
           </el-select>
         </el-form-item>
-        <el-form-item label="供应商">
-          <el-select v-model="form.supplierId" placeholder="请选择供应商" filterable style="width: 100%">
-            <el-option v-for="s in suppliers" :key="s.id" :label="s.name" :value="s.id" />
-          </el-select>
+        <el-form-item label="供应商" v-if="form.productId">
+          <el-input :model-value="selectedProductSupplier" disabled placeholder="由产品自动关联" />
         </el-form-item>
         <el-row :gutter="16">
           <el-col :span="12">
@@ -64,10 +62,9 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { getInboundList, createInbound } from '@/api/inbound'
 import { getProductList } from '@/api/product'
-import { getSupplierList } from '@/api/supplier'
 import { formatDate } from '@/utils/format'
 import { ElMessage } from 'element-plus'
 import PageHeader from '@/components/PageHeader.vue'
@@ -75,8 +72,14 @@ import EmptyState from '@/components/EmptyState.vue'
 
 const list = ref([]), loading = ref(false), page = ref(1), size = ref(10), total = ref(0)
 const dialogVisible = ref(false), submitting = ref(false)
-const products = ref([]), suppliers = ref([])
-const form = ref({ productId: null, supplierId: null, quantity: 1, purchasePrice: 0 })
+const products = ref([])
+const form = ref({ productId: null, quantity: 1, purchasePrice: 0 })
+
+const selectedProductSupplier = computed(() => {
+  if (!form.value.productId) return ''
+  const p = products.value.find(p => p.id === form.value.productId)
+  return p?.supplierName || '未知供应商'
+})
 
 async function fetchData() {
   loading.value = true
@@ -84,16 +87,16 @@ async function fetchData() {
 }
 
 async function openDialog() {
-  form.value = { productId: null, supplierId: null, quantity: 1, purchasePrice: 0 }
+  form.value = { productId: null, quantity: 1, purchasePrice: 0 }
   dialogVisible.value = true
   try {
-    const [p, s] = await Promise.all([getProductList(1, 100), getSupplierList(1, 100)])
-    products.value = p.records || []; suppliers.value = s.records || []
+    const p = await getProductList(1, 100)
+    products.value = p.records || []
   } catch { }
 }
 
 async function handleSubmit() {
-  if (!form.value.productId || !form.value.supplierId || !form.value.quantity) {
+  if (!form.value.productId || !form.value.quantity) {
     ElMessage.warning('请完善入库信息'); return
   }
   submitting.value = true
